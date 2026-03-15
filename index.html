@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Card List</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <style>
+    :root {
+      --bg-dark: #260101;
+      --panel-a: rgba(92, 14, 14, 0.96);
+      --panel-b: rgba(50, 7, 7, 0.98);
+      --accent: #e48d25;
+      --accent-bright: #ffb458;
+      --tab-idle: #4d413d;
+      --tab-hover: #5b4d48;
+      --tab-active: #7a2710;
+      --soft: #f4f1ec;
+      --soft-2: #ece7e0;
+      --text-gold: #c97a1d;
+      --text-light: #fff3e5;
+      --modal-title: #233149;
+      --modal-sub: #7b7b7b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--text-light);
+      background: var(--bg-dark);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    body {
+      position: relative;
+    }
+
+    button,
+    a {
+      font: inherit;
+    }
+
+    .bg-image,
+    .bg-overlay,
+    .bg-pattern,
+    .bg-noise,
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .bg-image {
+      background: url('./bg.png') center center / cover no-repeat;
+      transform: scale(1.03);
+    }
+
+    .bg-overlay {
+      background: rgba(46, 0, 0, 0.34);
+    }
+
+    .bg-glow::before,
+    .bg-glow::after {
+      content: '';
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(90px);
+      opacity: 0.22;
+    }
+
+    .bg-glow::before {
+      width: 280px;
+      height: 280px;
+      left: -40px;
+      bottom: 0;
+      background: rgba(255, 94, 0, 0.44);
+    }
+
+    .bg-glow::after {
+      width: 220px;
+      height: 220px;
+      right: 40px;
+      top: 20px;
+      background: rgba(255, 180, 88, 0.28);
+    }
+
+    .bg-pattern::before {
+      content: '';
+      position: absolute;
+      inset: -18%;
+      background-image: url('./logo.png');
+      background-size: 118px 76px;
+      background-repeat: repeat;
+      opacity: 0.1;
+      transform: rotate(-6deg);
+      animation: drift 22s linear infinite;
+    }
+
+    .bg-noise {
+      opacity: 0.04;
+      background-image: radial-gradient(circle at 20% 20%, white 0.6px, transparent 0.8px);
+      background-size: 14px 14px;
+      mix-blend-mode: soft-light;
+    }
+
+    @keyframes drift {
+      from {
+        transform: translate3d(0, 0, 0) rotate(-6deg);
+      }
+      to {
+        transform: translate3d(118px, 76px, 0) rotate(-6deg);
+      }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .panel {
+      position: relative;
+      width: min(980px, 100%);
+      height: min(740px, calc(100vh - 48px));
+      min-height: 520px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--panel-a), var(--panel-b));
+      border: 2px solid rgba(228, 141, 37, 0.92);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 182, 87, 0.12);
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 18px 10px;
+      border-bottom: 1px solid rgba(228, 141, 37, 0.9);
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 0.96;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+    }
+
+    .icon-btn,
+    .tab,
+    .floating-btn,
+    .game-card,
+    .modal-cancel,
+    .modal-confirm {
+      border: none;
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease, background 0.16s ease;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: var(--accent-bright);
+      background: rgba(88, 48, 24, 0.34);
+      box-shadow: inset 0 0 0 1px rgba(255, 173, 71, 0.16);
+    }
+
+    .icon-btn:hover,
+    .tab:hover,
+    .floating-btn:hover,
+    .game-card:hover,
+    .modal-cancel:hover,
+    .modal-confirm:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+
+    .tabs-wrap {
+      position: relative;
+      z-index: 1;
+      padding: 10px 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tabs-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .tabs-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      min-width: 82px;
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 7px;
+      background: var(--tab-idle);
+      color: #fff2e3;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      flex: 0 0 auto;
+    }
+
+    .tab.active {
+      background: var(--tab-active);
+      color: white;
+      box-shadow: inset 0 0 0 1px rgba(255, 173, 71, 0.2);
+    }
+
+    .content-shell {
+      position: relative;
+      z-index: 1;
+      height: calc(100% - 118px);
+      padding: 10px 18px 18px;
+    }
+
+    .content {
+      height: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(80, 8, 8, 0.54);
+      border: 2px solid rgba(228, 141, 37, 0.92);
+      box-shadow: inset 0 0 0 2px rgba(255, 186, 98, 0.08);
+    }
+
+    .list {
+      height: 100%;
+      overflow: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .list::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .list::-webkit-scrollbar-thumb {
+      background: rgba(228, 141, 37, 0.34);
+      border-radius: 999px;
+    }
+
+    .info-card,
+    .card-entry,
+    .danger-entry {
+      animation: fadeUp 0.18s ease;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .info-card {
+      min-height: 72px;
+      border-radius: 16px;
+      background: rgba(66, 18, 12, 0.94);
+      border: 1px solid rgba(228, 141, 37, 0.5);
+      color: var(--accent-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-size: 24px;
+      font-weight: 900;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .card-entry {
+      min-height: 54px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(246, 244, 240, 0.99), rgba(238, 233, 227, 0.99));
+      border: 1px solid rgba(228, 141, 37, 0.92);
+      display: grid;
+      grid-template-columns: 4px 42px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 6px 10px;
+    }
+
+    .danger-entry {
+      min-height: 92px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(246, 244, 240, 0.99), rgba(238, 233, 227, 0.99));
+      border: 1px solid rgba(228, 141, 37, 0.92);
+      display: grid;
+      grid-template-columns: 72px 42px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 8px 10px;
+    }
+
+    .card-accent {
+      width: 4px;
+      height: 100%;
+      min-height: 40px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .danger-image-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #451612, #35100d);
+      border: 1px solid rgba(228, 141, 37, 0.6);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .danger-image-wrap img {
+      width: calc(100% - 8px);
+      height: calc(100% - 8px);
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .entry-index {
+      width: 42px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(228, 141, 37, 0.16), rgba(184, 91, 10, 0.2));
+      color: var(--text-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .card-text,
+    .danger-text {
+      color: var(--text-gold);
+      font-size: clamp(16px, 1.8vw, 22px);
+      font-weight: 800;
+      line-height: 1.1;
+      word-break: break-word;
+    }
+
+    .floating-actions {
+      position: fixed;
+      right: 24px;
+      bottom: 20px;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .game-card {
+      min-width: 280px;
+      min-height: 70px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) 38px;
+      gap: 10px;
+      align-items: center;
+      border-radius: 16px;
+      text-decoration: none;
+      color: white;
+      background: linear-gradient(180deg, rgba(70, 34, 24, 0.96), rgba(47, 21, 16, 0.98));
+      border: 2px solid rgba(228, 141, 37, 0.92);
+      box-shadow: 0 16px 30px rgba(0,0,0,0.28);
+    }
+
+    .game-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.95);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .game-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .game-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .game-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .game-online {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: rgba(255, 236, 214, 0.86);
+    }
+
+    .game-online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #59dd74, #33aa4d);
+      box-shadow: 0 0 12px rgba(89, 221, 116, 0.46);
+      flex-shrink: 0;
+    }
+
+    .game-open {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, #f39a18, #dd5606);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15);
+      flex-shrink: 0;
+    }
+
+    .floating-btn {
+      min-width: 220px;
+      height: 54px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 16px;
+      color: white;
+      background: linear-gradient(180deg, #f39a18, #dd5606);
+      border: 2px solid rgba(228, 141, 37, 0.92);
+      box-shadow: 0 16px 30px rgba(176, 68, 7, 0.24);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .leave-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 10;
+      background: rgba(12, 4, 4, 0.6);
+      backdrop-filter: blur(8px);
+    }
+
+    .leave-modal-backdrop.open {
+      display: flex;
+    }
+
+    .leave-modal {
+      width: min(720px, 100%);
+      border-radius: 32px;
+      background: linear-gradient(180deg, #fbf9f8, #f1eeea);
+      color: var(--modal-title);
+      padding: 42px 40px 36px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
+    }
+
+    .leave-icon-wrap {
+      width: 126px;
+      height: 126px;
+      margin: 0 auto 24px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(238, 82, 56, 0.08);
+    }
+
+    .leave-title {
+      margin: 0 0 18px;
+      text-align: center;
+      font-size: clamp(36px, 5vw, 60px);
+      line-height: 0.96;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--modal-title);
+    }
+
+    .leave-text {
+      margin: 0 auto;
+      max-width: 540px;
+      text-align: center;
+      color: var(--modal-sub);
+      font-size: clamp(18px, 2.3vw, 24px);
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .leave-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-top: 34px;
+    }
+
+    .modal-cancel,
+    .modal-confirm {
+      height: 70px;
+      border-radius: 22px;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .modal-cancel {
+      color: #2e3952;
+      background: #f7f7f7;
+      border: 2px solid #d4dde8;
+    }
+
+    .modal-confirm {
+      color: white;
+      background: linear-gradient(180deg, #f16413, #df4800);
+      box-shadow: 0 16px 26px rgba(221, 69, 0, 0.18);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        overflow: auto;
+      }
+
+      .app {
+        align-items: flex-start;
+        padding: 14px;
+      }
+
+      .panel {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        border-radius: 18px;
+      }
+
+      .topbar {
+        padding: 14px 14px 8px;
+      }
+
+      .tabs-wrap {
+        padding: 8px 14px 0;
+      }
+
+      .content-shell {
+        height: auto;
+        padding: 8px 14px 14px;
+      }
+
+      .content {
+        min-height: 52vh;
+        border-radius: 16px;
+      }
+
+      .card-entry {
+        grid-template-columns: 4px 38px minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .danger-entry {
+        grid-template-columns: 60px 38px minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .danger-image-wrap {
+        width: 60px;
+        height: 60px;
+      }
+
+      .entry-index {
+        width: 38px;
+        height: 30px;
+        font-size: 15px;
+      }
+
+      .floating-actions {
+        position: static;
+        padding: 0 14px 14px;
+        align-items: stretch;
+      }
+
+      .game-card,
+      .floating-btn {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .leave-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .title {
+        font-size: 28px;
+      }
+
+      .icon-btn {
+        width: 38px;
+        height: 38px;
+      }
+
+      .tab {
+        min-width: 74px;
+        height: 28px;
+        font-size: 10px;
+        padding: 0 12px;
+      }
+
+      .list {
+        padding: 8px;
+        gap: 5px;
+      }
+
+      .card-entry {
+        min-height: 50px;
+        padding: 6px 8px;
+      }
+
+      .danger-entry {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .leave-modal {
+        padding: 26px 18px 20px;
+        border-radius: 24px;
+      }
+
+      .leave-icon-wrap {
+        width: 96px;
+        height: 96px;
+      }
+
+      .floating-btn {
+        height: 50px;
+        font-size: 13px;
+      }
+
+      .game-card {
+        grid-template-columns: 42px minmax(0, 1fr) 34px;
+        min-height: 64px;
+        padding: 8px 10px;
+      }
+
+      .game-logo {
+        width: 42px;
+        height: 42px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-image"></div>
+  <div class="bg-overlay"></div>
+  <div class="bg-glow"></div>
+  <div class="bg-pattern"></div>
+  <div class="bg-noise"></div>
+
+  <div class="app">
+    <main class="panel">
+      <header class="topbar">
+        <h1 class="title" id="title">CARD LIST</h1>
+        <button class="icon-btn" id="refreshBtn" aria-label="Refresh" title="Refresh">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 2v6h-6"></path>
+            <path d="M3 12a9 9 0 0 1 15.5-6.36L21 8"></path>
+            <path d="M3 22v-6h6"></path>
+            <path d="M21 12a9 9 0 0 1-15.5 6.36L3 16"></path>
+          </svg>
+        </button>
+      </header>
+
+      <section class="tabs-wrap">
+        <div class="tabs-scroll" id="modeTabs"></div>
+        <div class="tabs-scroll" id="categoryTabs"></div>
+      </section>
+
+      <section class="content-shell">
+        <div class="content">
+          <div class="list" id="list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="floating-actions">
+    <a class="game-card" id="gameCard" href="https://www.roblox.com/games/134378496265001/The-Bunker" target="_blank" rel="noopener noreferrer">
+      <div class="game-logo">
+        <img src="./roblox_logo.png" alt="Roblox logo" />
+      </div>
+      <div class="game-meta">
+        <div class="game-title">The Bunker</div>
+        <div class="game-online">
+          <span class="game-online-dot"></span>
+          <span id="gameOnlineText">Online: --</span>
+        </div>
+      </div>
+      <div class="game-open" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 12V7a2 2 0 0 0-2-2h-5"></path>
+          <path d="M13 5h7v7"></path>
+          <path d="M11 13 20 4"></path>
+          <path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"></path>
+        </svg>
+      </div>
+    </a>
+
+    <button class="floating-btn" id="suggestCardBtn" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14"></path>
+        <path d="M5 12h14"></path>
+      </svg>
+      <span>Suggest Card</span>
+    </button>
+  </div>
+
+  <div class="leave-modal-backdrop" id="leaveModal">
+    <div class="leave-modal" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
+      <div class="leave-icon-wrap">
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"></path>
+          <path d="M15 3h6v6"></path>
+          <path d="M10 14 21 3"></path>
+        </svg>
+      </div>
+
+      <h2 class="leave-title" id="leaveTitle">Leave This Site</h2>
+      <p class="leave-text">You are leaving this site and moving to another website.</p>
+
+      <div class="leave-actions">
+        <button class="modal-cancel" id="modalCancelBtn" type="button">Cancel</button>
+        <button class="modal-confirm" id="modalConfirmBtn" type="button">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CARDS_CSV_URL = 'https://docs.google.com/spreadsheets/d/105PvluBG8unXCkBZXE-SeH9cuRr2l_DwApT3uIIEXAg/export?format=csv&gid=0'
+    const DANGERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/105PvluBG8unXCkBZXE-SeH9cuRr2l_DwApT3uIIEXAg/export?format=csv&gid=982775545'
+    const DISCORD_URL = 'https://discord.com/channels/1457068251493306380/1482702348659986594'
+    const ROBLOX_GAME_URL = 'https://www.roblox.com/games/134378496265001/The-Bunker'
+    const ROBLOX_PLACE_ID = 134378496265001
+    const CACHE_DURATION = 30000
+
+    const CARD_COLUMN_MAP = {
+      Profession: 0,
+      Biology: 1,
+      Health: 2,
+      Baggage: 3,
+      Hobby: 4,
+      Fact: 5,
+    }
+
+    const CATEGORIES = [
+      { key: 'Profession', label: 'PROFESSION' },
+      { key: 'Biology', label: 'BIOLOGY' },
+      { key: 'Health', label: 'HEALTH' },
+      { key: 'Baggage', label: 'BAGGAGE' },
+      { key: 'Hobby', label: 'HOBBY' },
+      { key: 'Fact', label: 'FACT' },
+    ]
+
+    const STATE = {
+      mode: 'Cards',
+      category: 'Profession',
+      isLoading: false,
+      cache: {
+        lastFetch: 0,
+        cards: {},
+        dangers: [],
+      },
+    }
+
+    const Elements = {
+      title: document.getElementById('title'),
+      list: document.getElementById('list'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      modeTabs: document.getElementById('modeTabs'),
+      categoryTabs: document.getElementById('categoryTabs'),
+      suggestCardBtn: document.getElementById('suggestCardBtn'),
+      leaveModal: document.getElementById('leaveModal'),
+      modalCancelBtn: document.getElementById('modalCancelBtn'),
+      modalConfirmBtn: document.getElementById('modalConfirmBtn'),
+      gameCard: document.getElementById('gameCard'),
+      gameOnlineText: document.getElementById('gameOnlineText'),
+    }
+
+    function parseCSVLine(line) {
+      const result = []
+      let current = ''
+      let inQuotes = false
+
+      for (let i = 0; i < line.length; i += 1) {
+        const char = line[i]
+        const nextChar = line[i + 1]
+
+        if (char === '"') {
+          if (inQuotes && nextChar === '"') {
+            current += '"'
+            i += 1
+          } else {
+            inQuotes = !inQuotes
+          }
+        } else if (char === ',' && !inQuotes) {
+          result.push(current)
+          current = ''
+        } else {
+          current += char
+        }
+      }
+
+      result.push(current)
+      return result
+    }
+
+    function cleanValue(value) {
+      return String(value == null ? '' : value).split(String.fromCharCode(13)).join('').trim()
+    }
+
+    function isDigitsOnly(text) {
+      if (!text) return false
+      for (let i = 0; i < text.length; i += 1) {
+        const code = text.charCodeAt(i)
+        if (code < 48 || code > 57) return false
+      }
+      return true
+    }
+
+    function normalizeImage(value) {
+      const clean = cleanValue(value)
+      if (!clean) return ''
+      if (clean.indexOf('rbxassetid://') === 0) return clean
+      if (clean.indexOf('http://') === 0 || clean.indexOf('https://') === 0) return clean
+      if (isDigitsOnly(clean)) {
+        return 'https://www.roblox.com/asset-thumbnail/image?assetId=' + clean + '&width=420&height=420&format=png'
+      }
+      return clean
+    }
+
+    async function fetchCSV(url) {
+      const response = await fetch(url, { cache: 'no-store' })
+      if (!response.ok) {
+        throw new Error('Fetch failed: ' + response.status)
+      }
+
+      const text = await response.text()
+      const lowered = text.toLowerCase()
+      if (lowered.indexOf('<html') !== -1 || lowered.indexOf('<!doctype') !== -1) {
+        throw new Error('Google Sheets returned HTML instead of CSV')
+      }
+
+      return text
+    }
+
+    async function rebuildCards() {
+      const response = await fetchCSV(CARDS_CSV_URL)
+      const nextCards = {}
+      const keys = Object.keys(CARD_COLUMN_MAP)
+      for (let i = 0; i < keys.length; i += 1) {
+        nextCards[keys[i]] = []
+      }
+
+      const lines = response.split(String.fromCharCode(10))
+      for (let rowIndex = 2; rowIndex < lines.length; rowIndex += 1) {
+        const line = lines[rowIndex]
+        if (!line.trim()) continue
+
+        const cells = parseCSVLine(line)
+        for (let i = 0; i < keys.length; i += 1) {
+          const category = keys[i]
+          const value = cleanValue(cells[CARD_COLUMN_MAP[category]])
+          if (value) {
+            nextCards[category].push(value)
+          }
+        }
+      }
+
+      STATE.cache.cards = nextCards
+    }
+
+    async function rebuildDangers() {
+      const response = await fetchCSV(DANGERS_CSV_URL)
+      const nextDangers = []
+      const lines = response.split(String.fromCharCode(10))
+
+      for (let rowIndex = 2; rowIndex < lines.length; rowIndex += 1) {
+        const line = lines[rowIndex]
+        if (!line.trim()) continue
+
+        const cells = parseCSVLine(line)
+        const imageValue = cleanValue(cells[0])
+        const textValue = cleanValue(cells[1])
+
+        if (imageValue || textValue) {
+          nextDangers.push({ image: imageValue, text: textValue })
+        }
+      }
+
+      STATE.cache.dangers = nextDangers
+    }
+
+    async function refreshCacheIfNeeded(force) {
+      const now = Date.now()
+      const hasCards = Object.keys(STATE.cache.cards).length > 0
+      if (!force && now - STATE.cache.lastFetch <= CACHE_DURATION && hasCards) return
+      await Promise.all([rebuildCards(), rebuildDangers()])
+      STATE.cache.lastFetch = now
+    }
+
+    function setTitle() {
+      Elements.title.textContent = STATE.mode === 'Dangers' ? 'DANGERS LIST' : 'CARD LIST'
+    }
+
+    function createButton(label, className) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = label
+      button.className = className || ''
+      return button
+    }
+
+    function createIndex(index) {
+      const badge = document.createElement('div')
+      badge.className = 'entry-index'
+      badge.textContent = String(index) + '.'
+      return badge
+    }
+
+    function createInfoCard(textValue) {
+      const card = document.createElement('div')
+      card.className = 'info-card'
+      card.textContent = textValue
+      Elements.list.appendChild(card)
+    }
+
+    function createCardEntry(textValue, index) {
+      const card = document.createElement('div')
+      card.className = 'card-entry'
+
+      const accent = document.createElement('div')
+      accent.className = 'card-accent'
+
+      const badge = createIndex(index)
+
+      const text = document.createElement('div')
+      text.className = 'card-text'
+      text.textContent = textValue
+
+      card.append(accent, badge, text)
+      Elements.list.appendChild(card)
+    }
+
+    function createDangerEntry(entry, index) {
+      const card = document.createElement('div')
+      card.className = 'danger-entry'
+
+      const imageWrap = document.createElement('div')
+      imageWrap.className = 'danger-image-wrap'
+
+      const image = document.createElement('img')
+      image.alt = entry.text || 'Danger'
+      image.src = normalizeImage(entry.image) || './logo.png'
+      image.onerror = function () {
+        image.src = './logo.png'
+      }
+
+      const badge = createIndex(index)
+
+      const text = document.createElement('div')
+      text.className = 'danger-text'
+      text.textContent = entry.text || 'NO TEXT'
+
+      imageWrap.appendChild(image)
+      card.append(imageWrap, badge, text)
+      Elements.list.appendChild(card)
+    }
+
+    function clearList() {
+      Elements.list.innerHTML = ''
+    }
+
+    function renderModeTabs() {
+      Elements.modeTabs.innerHTML = ''
+      const modes = [
+        { key: 'Cards', label: 'CARDS' },
+        { key: 'Dangers', label: 'DANGERS' },
+      ]
+
+      for (let i = 0; i < modes.length; i += 1) {
+        const mode = modes[i]
+        const button = createButton(mode.label, STATE.mode === mode.key ? 'tab active' : 'tab')
+        button.addEventListener('click', function () {
+          STATE.mode = mode.key
+          renderTabs()
+          reload(false)
+        })
+        Elements.modeTabs.appendChild(button)
+      }
+    }
+
+    function renderCategoryTabs() {
+      Elements.categoryTabs.innerHTML = ''
+      if (STATE.mode !== 'Cards') {
+        Elements.categoryTabs.classList.add('hidden')
+        return
+      }
+
+      Elements.categoryTabs.classList.remove('hidden')
+      for (let i = 0; i < CATEGORIES.length; i += 1) {
+        const category = CATEGORIES[i]
+        const button = createButton(category.label, STATE.category === category.key ? 'tab active' : 'tab')
+        button.addEventListener('click', function () {
+          STATE.mode = 'Cards'
+          STATE.category = category.key
+          renderTabs()
+          reload(false)
+        })
+        Elements.categoryTabs.appendChild(button)
+      }
+    }
+
+    function renderTabs() {
+      setTitle()
+      renderModeTabs()
+      renderCategoryTabs()
+    }
+
+    async function appendAllItems() {
+      if (STATE.isLoading) return
+      STATE.isLoading = true
+
+      try {
+        await refreshCacheIfNeeded(false)
+
+        if (STATE.mode === 'Cards') {
+          if (STATE.category === 'Biology') {
+            createInfoCard('NO INFORMATION')
+            return
+          }
+
+          const source = STATE.cache.cards[STATE.category] || []
+          if (!source.length) {
+            createInfoCard('NO INFORMATION')
+            return
+          }
+
+          for (let i = 0; i < source.length; i += 1) {
+            createCardEntry(source[i], i + 1)
+          }
+          return
+        }
+
+        if (!STATE.cache.dangers.length) {
+          createInfoCard('NO INFORMATION')
+          return
+        }
+
+        for (let i = 0; i < STATE.cache.dangers.length; i += 1) {
+          createDangerEntry(STATE.cache.dangers[i], i + 1)
+        }
+      } catch (error) {
+        console.error(error)
+        createInfoCard('FAILED TO LOAD')
+      } finally {
+        STATE.isLoading = false
+      }
+    }
+
+    async function reload(force) {
+      if (STATE.isLoading) return
+      clearList()
+      renderTabs()
+      await refreshCacheIfNeeded(force).catch(function (error) {
+        console.error(error)
+      })
+      await appendAllItems()
+    }
+
+    async function fetchRobloxGameData() {
+      try {
+        const detailsResponse = await fetch('https://games.roblox.com/v1/games/multiget-place-details?placeIds=' + String(ROBLOX_PLACE_ID), { cache: 'no-store' })
+        if (!detailsResponse.ok) throw new Error('Failed to fetch place details')
+
+        const detailsData = await detailsResponse.json()
+        const placeEntry = Array.isArray(detailsData) ? detailsData[0] : null
+        const universeId = placeEntry && placeEntry.universeId
+        if (!universeId) throw new Error('Universe ID missing')
+
+        const gameResponse = await fetch('https://games.roblox.com/v1/games?universeIds=' + String(universeId), { cache: 'no-store' })
+        if (!gameResponse.ok) throw new Error('Failed to fetch game data')
+
+        const gameData = await gameResponse.json()
+        const gameEntry = gameData && gameData.data && gameData.data[0]
+        if (gameEntry && typeof gameEntry.playing === 'number') {
+          Elements.gameOnlineText.textContent = 'Online: ' + gameEntry.playing.toLocaleString('en-US')
+        } else {
+          Elements.gameOnlineText.textContent = 'Online: N/A'
+        }
+      } catch (error) {
+        console.error(error)
+        Elements.gameOnlineText.textContent = 'Online: N/A'
+      }
+    }
+
+    function openLeaveModal() {
+      Elements.leaveModal.classList.add('open')
+    }
+
+    function closeLeaveModal() {
+      Elements.leaveModal.classList.remove('open')
+    }
+
+    Elements.refreshBtn.addEventListener('click', async function () {
+      await reload(true)
+      await fetchRobloxGameData()
+    })
+
+    Elements.suggestCardBtn.addEventListener('click', function () {
+      openLeaveModal()
+    })
+
+    Elements.modalCancelBtn.addEventListener('click', function () {
+      closeLeaveModal()
+    })
+
+    Elements.modalConfirmBtn.addEventListener('click', function () {
+      window.open(DISCORD_URL, '_blank', 'noopener,noreferrer')
+      closeLeaveModal()
+    })
+
+    Elements.leaveModal.addEventListener('click', function (event) {
+      if (event.target === Elements.leaveModal) {
+        closeLeaveModal()
+      }
+    })
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        closeLeaveModal()
+      }
+    })
+
+    Elements.gameCard.href = ROBLOX_GAME_URL
+
+    renderTabs()
+    reload(false)
+    fetchRobloxGameData()
+  </script>
+</body>
+</html>
